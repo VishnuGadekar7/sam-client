@@ -40,7 +40,7 @@ describe('Login', () => {
 
     await user.type(screen.getByLabelText('Email'), 'sam@example.com')
     await user.type(screen.getByLabelText('Password'), 'password123')
-    await user.click(screen.getByRole('button', { name: 'Log in' }))
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toBe('Invalid email or password')
