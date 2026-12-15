@@ -8,6 +8,7 @@ import {
   type ProfileUpdate,
 } from '../api/profile'
 import { ApiError } from '../api/client'
+import { useAuth } from '../auth/useAuth'
 
 type ProfileForm = {
   full_name: string
@@ -24,6 +25,7 @@ type PasswordForm = {
 
 export function Profile() {
   const queryClient = useQueryClient()
+  const { user, setUser } = useAuth()
   const [message, setMessage] = useState('')
   const [passwordMessage, setPasswordMessage] = useState('')
   const profileQuery = useQuery({ queryKey: ['profile'], queryFn: getProfile })
@@ -35,15 +37,22 @@ export function Profile() {
     mutationFn: updateProfile,
     onSuccess: (profile) => {
       queryClient.setQueryData(['profile'], profile)
+      if (user) {
+        setUser({ ...user, full_name: profile.full_name })
+      }
       setMessage('Profile saved.')
     },
     onError: (error) => {
-      profileForm.setError('root.server', {
-        message:
-          error instanceof ApiError
-            ? error.message
-            : 'Could not save your profile.',
-      })
+      if (error instanceof ApiError && error.status === 409) {
+        profileForm.setError('handle', { message: error.message })
+      } else {
+        profileForm.setError('root.server', {
+          message:
+            error instanceof ApiError
+              ? error.message
+              : 'Could not save your profile.',
+        })
+      }
     },
   })
 
@@ -108,11 +117,26 @@ export function Profile() {
             <label htmlFor="profile-handle">Handle</label>
             <input
               id="profile-handle"
+              aria-invalid={Boolean(profileForm.formState.errors.handle)}
+              aria-describedby={
+                profileForm.formState.errors.handle
+                  ? 'profile-handle-error'
+                  : undefined
+              }
               {...profileForm.register('handle', {
                 required: true,
                 pattern: /^[a-z0-9_]{3,30}$/,
               })}
             />
+            {profileForm.formState.errors.handle && (
+              <p
+                className="field-error"
+                id="profile-handle-error"
+                role="alert"
+              >
+                {profileForm.formState.errors.handle.message}
+              </p>
+            )}
             <p className="form-note">Your public address: /u/{profile.handle}</p>
           </div>
           <div className="field">

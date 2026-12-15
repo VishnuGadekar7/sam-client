@@ -16,13 +16,23 @@ export function WishEdit() {
     onSuccess: (wish) => {
       queryClient.setQueryData(['wish', id], wish)
       queryClient.invalidateQueries({ queryKey: ['wishes'] })
-      navigate(`/app/wishes/${id}`)
+      navigate(`/app/wishes/${id}`, {
+        state: { message: 'Wish changes saved.' },
+      })
     },
   })
 
   if (query.isLoading) return <p>Loading wish...</p>
   if (query.isError || !query.data) {
     return <p className="alert">Wish not found.</p>
+  }
+
+  if (query.data.status === 'TAKEN_DOWN') {
+    return (
+      <p className="alert" role="alert">
+        This wish cannot be edited after it has been taken down.
+      </p>
+    )
   }
 
   return (

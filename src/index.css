@@ -200,9 +200,19 @@ input[aria-invalid="true"] {
   margin-bottom: 24px;
 }
 
+.filter-row > div {
+  display: grid;
+  gap: 6px;
+}
+
 .filter-row select {
   width: auto;
   min-width: 180px;
+}
+
+.load-more-button {
+  display: block;
+  margin: 28px auto 0;
 }
 
 .wish-grid {

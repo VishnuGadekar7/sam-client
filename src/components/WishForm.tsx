@@ -6,6 +6,7 @@ import {
   previewLink,
   type Currency,
   type Wish,
+  type WishCategory,
   type WishInput,
   type WishVisibility,
 } from '../api/wishes'
@@ -15,7 +16,7 @@ import { decimalToMinorUnits, minorUnitsToDecimal } from '../utils/money'
 type FormValues = {
   title: string
   description: string
-  category: string
+  category: WishCategory
   priority: '1' | '2' | '3'
   purchase_url: string
   image_url: string

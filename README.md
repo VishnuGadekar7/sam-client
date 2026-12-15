@@ -34,18 +34,66 @@ server-managed HTTP-only session cookie works.
 | `/w/:id` | Public | Public wish |
 | `/u/:handle` | Public | Public profile and wishes |
 
+## Project layout
+
+```text
+src/
+  api/
+    auth.ts
+    client.ts
+    profile.ts
+    public.ts
+    wishes.ts
+  auth/
+    ProtectedRoute.tsx
+    useAuth.ts
+  components/
+    AppShell.tsx
+    StatusBadge.tsx
+    WishCard.tsx
+    WishForm.tsx
+    WishImage.tsx
+  pages/
+    Dashboard.tsx
+    Login.tsx
+    Profile.tsx
+    PublicProfile.tsx
+    PublicWish.tsx
+    SignUp.tsx
+    WishCreate.tsx
+    WishDetail.tsx
+    WishEdit.tsx
+  utils/
+    money.ts
+    wishes.ts
+```
+
 ## Sprint 2 behavior
 
-- Prices are entered as decimals and converted to integer minor units.
+- Profile changes use `PATCH /api/profile`; password changes use
+  `POST /api/profile/password` and invalidate other sessions while preserving
+  the current session.
+- Wish CRUD and state changes use `/api/wishes`, including publish, take-down,
+  and delete actions.
+- The list supports `status`, `category`, and cursor pagination.
+- Prices are entered as decimals and converted to integer minor units before
+  sending them to the API.
 - INR uses paise and USD uses cents.
 - Drafts require title and price; publishing requires category, priority, and
   visibility.
 - Link previews fill only fields the user has not edited. Failed previews never
   block manual entry.
+- Preview messages are:
+  - `We filled in what we found. Please check the price.`
+  - `We found some details. Please fill in the rest.`
+  - `We could not read this link. You can still enter the details yourself.`
 - `FRIENDS` visibility explains that friend lists are not available yet.
 - Public pages work without authentication and show only open public wishes.
 - External shop links use `noopener noreferrer nofollow`.
 - Images use `referrerPolicy="no-referrer"` and a neutral fallback.
+- Public profile and wish requests use `/api/users/:handle` and
+  `/api/users/:handle/wishes`; public wish lookup uses the same wish endpoint,
+  with server-side visibility enforcement.
 
 ## Scripts
 
@@ -69,6 +117,11 @@ server-managed HTTP-only session cookie works.
 7. Edit the profile handle, bio, currency, and visibility.
 8. Change the password and confirm other sessions are signed out.
 9. Confirm draft and taken-down wishes can be deleted, while open wishes cannot.
+10. Confirm the status pills display `DRAFT`, `OPEN`, and `TAKEN_DOWN`.
+11. Filter by category and status, then load the next cursor page.
+12. Open `/u/:handle` signed out and confirm only public open wishes appear.
+13. Confirm unsafe shop URLs are not rendered as links and broken images show
+    the neutral placeholder.
 
 The app does not store authentication tokens or passwords in browser storage.
 The server-managed HTTP-only cookie holds the session.

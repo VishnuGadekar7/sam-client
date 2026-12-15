@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import {
   deleteWish,
   getWish,
@@ -9,11 +10,16 @@ import {
 import { StatusBadge } from '../components/StatusBadge'
 import { WishImage } from '../components/WishImage'
 import { formatMoney } from '../utils/money'
+import { getSafeExternalUrl } from '../utils/wishes'
 
 export function WishDetail() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const queryClient = useQueryClient()
+  const [message, setMessage] = useState(
+    (location.state as { message?: string } | null)?.message ?? '',
+  )
   const query = useQuery({
     queryKey: ['wish', id],
     queryFn: () => getWish(id),
@@ -29,9 +35,20 @@ export function WishDetail() {
       queryClient.invalidateQueries({ queryKey: ['wishes'] })
       if (wish) {
         queryClient.setQueryData(['wish', id], wish)
+        setMessage(
+          wish.status === 'OPEN'
+            ? 'Wish published.'
+            : 'Wish taken down.',
+        )
       } else {
-        navigate('/app', { replace: true })
+        navigate('/app', {
+          replace: true,
+          state: { message: 'Wish deleted.' },
+        })
       }
+    },
+    onError: () => {
+      setMessage('Could not update this wish. Please try again.')
     },
   })
 
@@ -41,12 +58,18 @@ export function WishDetail() {
   }
 
   const wish = query.data
+  const purchaseUrl = getSafeExternalUrl(wish.purchase_url)
   const canDelete = wish.status === 'DRAFT' || wish.status === 'TAKEN_DOWN'
   const canEdit = wish.status !== 'TAKEN_DOWN'
   const publicLink = `${window.location.origin}/w/${wish.id}`
 
   async function copyLink() {
-    await navigator.clipboard.writeText(publicLink)
+    try {
+      await navigator.clipboard.writeText(publicLink)
+      setMessage('Public link copied.')
+    } catch {
+      setMessage('Could not copy the link. Copy it from the address bar.')
+    }
   }
 
   return (
@@ -55,6 +78,7 @@ export function WishDetail() {
       <div className="detail-content">
         <StatusBadge status={wish.status} />
         <h1>{wish.title}</h1>
+        {message && <p className="success-message">{message}</p>}
         <p className="wish-price">{formatMoney(wish.listed_amount, wish.currency)}</p>
         {wish.description && <p>{wish.description}</p>}
         <dl>
@@ -71,10 +95,9 @@ export function WishDetail() {
             <dd>{wish.visibility.toLowerCase()}</dd>
           </div>
         </dl>
-        {wish.purchase_url &&
-          /^https?:\/\//i.test(wish.purchase_url) && (
+        {purchaseUrl && (
             <a
-              href={wish.purchase_url}
+              href={purchaseUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
             >

@@ -1,9 +1,9 @@
 import type { WishStatus } from '../api/wishes'
 
 const LABELS: Record<WishStatus, string> = {
-  DRAFT: 'Draft',
-  OPEN: 'Published',
-  TAKEN_DOWN: 'Taken down',
+  DRAFT: 'DRAFT',
+  OPEN: 'OPEN',
+  TAKEN_DOWN: 'TAKEN_DOWN',
 }
 
 export function StatusBadge({ status }: { status: WishStatus }) {

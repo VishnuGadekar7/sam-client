@@ -109,4 +109,35 @@ describe('WishForm', () => {
       }),
     )
   })
+
+  it('does not overwrite fields the user has edited', async () => {
+    vi.mocked(previewLink).mockResolvedValue({
+      status: 'ok',
+      title: 'Preview title',
+      image_url: null,
+      price_minor: 129950,
+      currency: 'INR',
+      site_name: 'example.com',
+    })
+    const user = userEvent.setup()
+    renderForm()
+
+    await user.type(screen.getByLabelText('Title'), 'My title')
+    await user.type(screen.getByLabelText('Price'), '999.00')
+    await user.type(
+      screen.getByLabelText('Product link'),
+      'https://example.com/product',
+    )
+    await user.click(screen.getByRole('button', { name: 'Fetch details' }))
+
+    await screen.findByText(
+      'We filled in what we found. Please check the price.',
+    )
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe(
+      'My title',
+    )
+    expect((screen.getByLabelText('Price') as HTMLInputElement).value).toBe(
+      '999.00',
+    )
+  })
 })

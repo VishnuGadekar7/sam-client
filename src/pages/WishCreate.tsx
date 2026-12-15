@@ -10,7 +10,10 @@ export function WishCreate() {
     mutationFn: createWish,
     onSuccess: (wish) => {
       queryClient.invalidateQueries({ queryKey: ['wishes'] })
-      navigate(`/app/wishes/${wish.id}`, { replace: true })
+      navigate(`/app/wishes/${wish.id}`, {
+        replace: true,
+        state: { message: 'Wish saved as a draft.' },
+      })
     },
   })
 

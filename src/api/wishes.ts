@@ -5,6 +5,17 @@ export type Category = {
   label: string
 }
 
+export type WishCategory =
+  | 'electronics'
+  | 'fashion'
+  | 'home'
+  | 'books'
+  | 'beauty'
+  | 'sports'
+  | 'toys'
+  | 'food'
+  | 'other'
+
 export type WishStatus = 'DRAFT' | 'OPEN' | 'TAKEN_DOWN'
 export type WishVisibility = 'PUBLIC' | 'FRIENDS' | 'PRIVATE'
 export type Currency = 'INR' | 'USD'
@@ -20,7 +31,7 @@ export type Wish = {
   owner: WishOwner
   title: string
   description: string | null
-  category: string
+  category: WishCategory
   priority: Priority
   purchase_url: string | null
   image_url: string | null
@@ -42,7 +53,7 @@ export type WishList = {
 export type WishInput = {
   title: string
   description?: string | null
-  category: string
+  category: WishCategory
   priority: Priority
   purchase_url?: string | null
   image_url?: string | null
@@ -65,7 +76,7 @@ export type LinkPreview = {
 
 export type WishFilters = {
   status?: WishStatus
-  category?: string
+  category?: WishCategory
   limit?: number
   cursor?: string
 }

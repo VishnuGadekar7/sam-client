@@ -4,6 +4,7 @@ import { getPublicWish } from '../api/public'
 import { StatusBadge } from '../components/StatusBadge'
 import { WishImage } from '../components/WishImage'
 import { formatMoney } from '../utils/money'
+import { getSafeExternalUrl } from '../utils/wishes'
 
 export function PublicWish() {
   const { id = '' } = useParams()
@@ -18,6 +19,7 @@ export function PublicWish() {
   }
 
   const wish = query.data
+  const purchaseUrl = getSafeExternalUrl(wish.purchase_url)
   return (
     <main className="public-page">
       <article className="public-wish">
@@ -30,10 +32,10 @@ export function PublicWish() {
             {formatMoney(wish.listed_amount, wish.currency)}
           </p>
           {wish.description && <p>{wish.description}</p>}
-          {wish.purchase_url && /^https?:\/\//i.test(wish.purchase_url) && (
+          {purchaseUrl && (
             <a
               className="primary-link"
-              href={wish.purchase_url}
+              href={purchaseUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
             >
