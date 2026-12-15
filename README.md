@@ -1,103 +1,81 @@
 # Samiksha Client
 
-The React web client for Samiksha, a social gifting platform where wishers post
-wishes and friends pay for them. Sprint 1 covers account creation, login,
-session persistence, a protected dashboard, and logout.
+The React web client for Samiksha. Sprint 2 adds profiles, wish management,
+link previews, and public profile/wish pages to the Sprint 1 account flow.
 
 ## Prerequisites
 
 - Node.js 22
 - npm
-- The [samiksha-server](../samiksha-server) FastAPI app running at
-  `http://localhost:8000`
+- The Samiksha FastAPI server running at `http://localhost:8000`
 
 ## Setup
 
-1. Install dependencies:
+```sh
+npm ci
+cp .env.example .env
+npm run dev
+```
 
-   ```sh
-   npm ci
-   ```
+The default `VITE_API_URL` is `http://localhost:8000`. The server must allow
+the Vite origin `http://localhost:5173`. Requests include credentials so the
+server-managed HTTP-only session cookie works.
 
-2. Create the local environment file:
+## Routes
 
-   ```sh
-   cp .env.example .env
-   ```
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/signup`, `/login` | Signed out | Account access |
+| `/app` | Signed in | My wishes list |
+| `/app/wishes/new` | Signed in | Create a draft |
+| `/app/wishes/:id` | Signed in | Wish detail and actions |
+| `/app/wishes/:id/edit` | Signed in | Edit a wish |
+| `/app/profile` | Signed in | Profile and password settings |
+| `/w/:id` | Public | Public wish |
+| `/u/:handle` | Public | Public profile and wishes |
 
-   `.env` is ignored by Git. The default API URL is
-   `http://localhost:8000`; change `VITE_API_URL` only if your server uses a
-   different address.
+## Sprint 2 behavior
 
-3. Start the FastAPI server first. It must allow the Vite origin
-   `http://localhost:5173`.
-
-4. Start the client:
-
-   ```sh
-   npm run dev
-   ```
-
-5. Open `http://localhost:5173`.
+- Prices are entered as decimals and converted to integer minor units.
+- INR uses paise and USD uses cents.
+- Drafts require title and price; publishing requires category, priority, and
+  visibility.
+- Link previews fill only fields the user has not edited. Failed previews never
+  block manual entry.
+- `FRIENDS` visibility explains that friend lists are not available yet.
+- Public pages work without authentication and show only open public wishes.
+- External shop links use `noopener noreferrer nofollow`.
+- Images use `referrerPolicy="no-referrer"` and a neutral fallback.
 
 ## Scripts
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the Vite development server |
+| `npm run dev` | Start Vite |
 | `npm run lint` | Run Oxlint |
-| `npm run test` | Run the Vitest suite once |
-| `npm run build` | Type-check and create the production build |
-| `npm run preview` | Preview the production build locally |
-
-## Project layout
-
-```text
-src/
-  api/
-    auth.ts          # Auth endpoint functions
-    client.ts        # Credentialed fetch helper and ApiError
-  auth/
-    ProtectedRoute.tsx
-    useAuth.ts       # Current-user query and cache updates
-  pages/
-    Dashboard.tsx
-    Login.tsx
-    SignUp.tsx
-  test/
-    setup.ts
-  App.tsx            # Declarative routes
-  index.css          # Shared responsive styles
-  main.tsx           # React Query and router providers
-.env.example
-vitest.config.ts
-.github/workflows/ci.yml
-```
+| `npm run test` | Run Vitest once |
+| `npm run build` | Type-check and build |
+| `npm run preview` | Preview the production build |
 
 ## Manual test script
 
-Start the server and client before testing.
+1. Sign up or log in and open `/app`.
+2. Create a wish with a title, price, category, and visibility.
+3. Fetch a product link; test successful, partial, and unavailable previews.
+4. Save a draft, open it, publish it, and copy its public link.
+5. Open the public link in a private browser window and confirm it works signed
+   out.
+6. Take down the wish and confirm the public link returns a not-found state.
+7. Edit the profile handle, bio, currency, and visibility.
+8. Change the password and confirm other sessions are signed out.
+9. Confirm draft and taken-down wishes can be deleted, while open wishes cannot.
 
-1. Open `/signup`, create an account with a unique email and an eight-character
-   password, and confirm that the dashboard displays your name and email.
-2. Refresh `/app` and confirm that you remain signed in.
-3. Click **Log out** and confirm that `/login` opens.
-4. Log in with the same email and password and confirm that `/app` opens.
-5. Log out, then try logging in with the wrong password and confirm that
-   `Invalid email or password` appears.
-6. Log out and try signing up with the existing email; confirm that the
-   duplicate-email message appears.
-7. Log out, open `/app`, and confirm that the app redirects to `/login`.
-8. In browser developer tools, inspect the session cookie and confirm that it
-   has the **HttpOnly** attribute.
-
-The app does not store authentication tokens, passwords, or user data in
-`localStorage` or `sessionStorage`; the server-managed HTTP-only cookie holds the
-session.
+The app does not store authentication tokens or passwords in browser storage.
+The server-managed HTTP-only cookie holds the session.
 
 ## Next sprint
 
-- Create and list wishes
-- Add friend/granter relationships
-- Add gift payments
-- Add profile management
+- Friend and follower relationships
+- Funding and contributions
+- Payment processing
+- Contribution history
