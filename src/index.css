@@ -223,6 +223,28 @@ button:disabled {
   color: #151a16;
 }
 
+.auth-switch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.auth-switch-link span {
+  display: inline-block;
+  transition: transform 180ms ease;
+}
+
+.auth-switch-link:hover span,
+.auth-switch-link:focus-visible span {
+  transform: translateX(4px);
+}
+
+.auth-card--signup .auth-switch-link:hover span,
+.auth-card--signup .auth-switch-link:focus-visible span {
+  transform: translateX(-4px);
+}
+
 .login-feature-panel {
   position: relative;
   display: flex;
@@ -350,9 +372,60 @@ button:disabled {
       6px 8px / 7px 5px no-repeat;
 }
 
+.auth-card--login {
+  animation: auth-enter-from-left 420ms ease-out both;
+}
+
+.auth-card--signup {
+  animation: auth-enter-from-right 420ms ease-out both;
+}
+
+.auth-card--signup .login-form h1 {
+  font-size: clamp(1.85rem, 4.5vw, 2.35rem);
+}
+
+.auth-card--signup .brand {
+  margin-bottom: 30px;
+}
+
+@keyframes auth-enter-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-28px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes auth-enter-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 24px 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-card--login,
+    .auth-card--signup {
+      animation: none;
+    }
+
+    .auth-switch-link span {
+      transition: none;
+    }
   }
 }
 
