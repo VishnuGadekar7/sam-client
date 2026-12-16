@@ -36,17 +36,21 @@ export function Dashboard() {
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Your collection</p>
-          <h1>My wishes</h1>
+          <p className="eyebrow">A little joy, saved for later</p>
+          <h1>My Wishes</h1>
+          <p className="dashboard-intro">
+            Keep the things you love in one thoughtful place.
+          </p>
         </div>
-        <Link className="primary-link" to="/app/wishes/new">
-          Add a wish
+        <Link className="primary-link dashboard-create-link" to="/app/wishes/new">
+          <span aria-hidden="true">＋</span> Drop a wish
         </Link>
       </div>
 
       {message && <p className="success-message">{message}</p>}
 
       <div className="filter-row">
+        <span className="filter-caption">Browse your wishes</span>
         <div>
           <label htmlFor="wish-status-filter">Status</label>
           <select
@@ -56,7 +60,7 @@ export function Dashboard() {
               setStatus(event.target.value as WishStatus | '')
             }
           >
-            <option value="">All wishes</option>
+            <option value="">Every status</option>
             <option value="DRAFT">DRAFT</option>
             <option value="OPEN">OPEN</option>
             <option value="TAKEN_DOWN">TAKEN_DOWN</option>
