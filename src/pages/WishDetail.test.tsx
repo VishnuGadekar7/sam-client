@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -10,6 +11,7 @@ import {
   type Wish,
   type WishStatus,
 } from '../api/wishes'
+import { ApiError } from '../api/client'
 import { WishDetail } from './WishDetail'
 
 vi.mock('../api/wishes', async (importOriginal) => {
@@ -96,5 +98,59 @@ describe('WishDetail', () => {
     expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Take down' })).toBeNull()
+  })
+
+  it('shows the server conflict message when publish is rejected', async () => {
+    vi.mocked(getWish).mockResolvedValue(wish('DRAFT'))
+    vi.mocked(publishWish).mockRejectedValue(
+      new ApiError(409, 'Wish cannot be changed in its current state'),
+    )
+    const user = userEvent.setup()
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/app/wishes/wish-1']}>
+          <Routes>
+            <Route path="/app/wishes/:id" element={<WishDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Publish' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Wish cannot be changed in its current state',
+    )
+    expect(screen.queryByText('Wish published.')).toBeNull()
+  })
+
+  it('does not show publish success unless the response status is OPEN', async () => {
+    vi.mocked(getWish).mockResolvedValue(wish('DRAFT'))
+    vi.mocked(publishWish).mockResolvedValue(wish('DRAFT'))
+    const user = userEvent.setup()
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/app/wishes/wish-1']}>
+          <Routes>
+            <Route path="/app/wishes/:id" element={<WishDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Publish' }))
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'The server did not confirm that the wish was published.',
+    )
+    expect(screen.queryByText('Wish published.')).toBeNull()
   })
 })

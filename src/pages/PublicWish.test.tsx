@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getPublicWish } from '../api/public'
+import { ApiError } from '../api/client'
 import { PublicWish } from './PublicWish'
 
 vi.mock('../api/public', () => ({
@@ -52,5 +53,28 @@ describe('PublicWish', () => {
     expect(
       screen.getByRole('link', { name: 'View at the store' }).getAttribute('rel'),
     ).toBe('noopener noreferrer nofollow')
+  })
+
+  it('shows the same generic message for hidden or missing wishes', async () => {
+    vi.mocked(getPublicWish).mockRejectedValue(
+      new ApiError(404, 'Wish not found'),
+    )
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/w/hidden-id']}>
+          <Routes>
+            <Route path="/w/:id" element={<PublicWish />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Wish not found.',
+    )
   })
 })

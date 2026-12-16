@@ -7,6 +7,7 @@ import {
   publishWish,
   takeDownWish,
 } from '../api/wishes'
+import { ApiError } from '../api/client'
 import { StatusBadge } from '../components/StatusBadge'
 import { WishImage } from '../components/WishImage'
 import { formatMoney } from '../utils/money'
@@ -20,18 +21,32 @@ export function WishDetail() {
   const [message, setMessage] = useState(
     (location.state as { message?: string } | null)?.message ?? '',
   )
+  const [actionError, setActionError] = useState('')
   const query = useQuery({
     queryKey: ['wish', id],
     queryFn: () => getWish(id),
   })
   const mutation = useMutation({
     mutationFn: async (action: 'publish' | 'take-down' | 'delete') => {
-      if (action === 'publish') return publishWish(id)
-      if (action === 'take-down') return takeDownWish(id)
+      if (action === 'publish') {
+        const updatedWish = await publishWish(id)
+        if (updatedWish.status !== 'OPEN') {
+          throw new Error('The server did not confirm that the wish was published.')
+        }
+        return updatedWish
+      }
+      if (action === 'take-down') {
+        const updatedWish = await takeDownWish(id)
+        if (updatedWish.status !== 'TAKEN_DOWN') {
+          throw new Error('The server did not confirm that the wish was taken down.')
+        }
+        return updatedWish
+      }
       await deleteWish(id)
       return null
     },
     onSuccess: (wish) => {
+      setActionError('')
       queryClient.invalidateQueries({ queryKey: ['wishes'] })
       if (wish) {
         queryClient.setQueryData(['wish', id], wish)
@@ -47,8 +62,14 @@ export function WishDetail() {
         })
       }
     },
-    onError: () => {
-      setMessage('Could not update this wish. Please try again.')
+    onError: (error) => {
+      setActionError(
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : 'Could not update this wish. Please try again.',
+      )
     },
   })
 
@@ -79,6 +100,11 @@ export function WishDetail() {
         <StatusBadge status={wish.status} />
         <h1>{wish.title}</h1>
         {message && <p className="success-message">{message}</p>}
+        {actionError && (
+          <p className="alert" role="alert">
+            {actionError}
+          </p>
+        )}
         <p className="wish-price">{formatMoney(wish.listed_amount, wish.currency)}</p>
         {wish.description && <p>{wish.description}</p>}
         <dl>
@@ -113,7 +139,10 @@ export function WishDetail() {
           {wish.status === 'DRAFT' && (
             <button
               type="button"
-              onClick={() => mutation.mutate('publish')}
+              onClick={() => {
+                setActionError('')
+                mutation.mutate('publish')
+              }}
               disabled={mutation.isPending}
             >
               Publish
@@ -122,7 +151,10 @@ export function WishDetail() {
           {wish.status === 'OPEN' && (
             <button
               type="button"
-              onClick={() => mutation.mutate('take-down')}
+              onClick={() => {
+                setActionError('')
+                mutation.mutate('take-down')
+              }}
               disabled={mutation.isPending}
             >
               Take down
@@ -132,7 +164,10 @@ export function WishDetail() {
             <button
               type="button"
               className="danger-button"
-              onClick={() => mutation.mutate('delete')}
+              onClick={() => {
+                setActionError('')
+                mutation.mutate('delete')
+              }}
               disabled={mutation.isPending}
             >
               Delete

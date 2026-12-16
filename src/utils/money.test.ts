@@ -17,7 +17,7 @@ describe('money helpers', () => {
   })
 
   it('formats INR and USD minor units', () => {
-    expect(minorUnitsToDecimal(129950, 'INR')).toBe('1,299.50')
+    expect(minorUnitsToDecimal(129950)).toBe('1299.50')
     expect(formatMoney(129950, 'USD')).toBe('$1,299.50')
   })
 })

@@ -58,7 +58,7 @@ export function WishForm({
       image_url: initialWish?.image_url ?? '',
       currency: initialWish?.currency ?? 'INR',
       price: initialWish
-        ? minorUnitsToDecimal(initialWish.listed_amount, initialWish.currency)
+        ? minorUnitsToDecimal(initialWish.listed_amount)
         : '',
       visibility: initialWish?.visibility ?? 'FRIENDS',
     },
@@ -80,7 +80,7 @@ export function WishForm({
       ) {
         setValue(
           'price',
-          minorUnitsToDecimal(preview.price_minor, preview.currency),
+          minorUnitsToDecimal(preview.price_minor),
         )
         setValue('currency', preview.currency)
       }
@@ -115,7 +115,11 @@ export function WishForm({
         listed_amount: listedAmount,
         visibility: values.visibility,
         price_source:
-          previewMutation.data?.status === 'ok'
+          previewMutation.data?.status === 'ok' &&
+          previewMutation.data.price_minor !== null &&
+          previewMutation.data.currency !== null &&
+          !dirtyFields.price &&
+          !dirtyFields.currency
             ? 'LINK_PREVIEW'
             : 'MANUAL',
       })
@@ -181,7 +185,12 @@ export function WishForm({
       <div className="form-grid">
         <div className="field">
           <label htmlFor="wish-category">Category</label>
-          <select id="wish-category" {...register('category')}>
+          <select
+            id="wish-category"
+            aria-invalid={categoriesQuery.isError}
+            disabled={categoriesQuery.isLoading || categoriesQuery.isError}
+            {...register('category')}
+          >
             <option value="">Choose a category</option>
             {categoriesQuery.data?.map((category) => (
               <option key={category.slug} value={category.slug}>
@@ -189,6 +198,14 @@ export function WishForm({
               </option>
             ))}
           </select>
+          {categoriesQuery.isLoading && (
+            <p className="form-note">Loading categories...</p>
+          )}
+          {categoriesQuery.isError && (
+            <p className="field-error" role="alert">
+              Could not load categories. Please try again.
+            </p>
+          )}
         </div>
         <div className="field">
           <label htmlFor="wish-priority">Priority</label>

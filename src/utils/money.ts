@@ -14,18 +14,10 @@ export function decimalToMinorUnits(value: string): number {
   return minor
 }
 
-export function minorUnitsToDecimal(
-  amount: number,
-  currency: Currency,
-): string {
-  const formatter = new Intl.NumberFormat('en-IN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-  const value = amount / 100
-  return currency === 'INR'
-    ? formatter.format(value)
-    : value.toFixed(2)
+export function minorUnitsToDecimal(amount: number): string {
+  const whole = Math.floor(amount / 100)
+  const fraction = String(amount % 100).padStart(2, '0')
+  return `${whole}.${fraction}`
 }
 
 export function formatMoney(amount: number, currency: Currency): string {

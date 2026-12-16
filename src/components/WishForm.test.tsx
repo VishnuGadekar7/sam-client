@@ -120,7 +120,7 @@ describe('WishForm', () => {
       site_name: 'example.com',
     })
     const user = userEvent.setup()
-    renderForm()
+    const onSubmit = renderForm()
 
     await user.type(screen.getByLabelText('Title'), 'My title')
     await user.type(screen.getByLabelText('Price'), '999.00')
@@ -138,6 +138,41 @@ describe('WishForm', () => {
     )
     expect((screen.getByLabelText('Price') as HTMLInputElement).value).toBe(
       '999.00',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Save draft' }))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ price_source: 'MANUAL' }),
+    )
+  })
+
+  it('marks a saved price as preview-sourced when it remains unchanged', async () => {
+    vi.mocked(previewLink).mockResolvedValue({
+      status: 'ok',
+      title: 'Preview title',
+      image_url: null,
+      price_minor: 129950,
+      currency: 'INR',
+      site_name: 'example.com',
+    })
+    const user = userEvent.setup()
+    const onSubmit = renderForm()
+
+    await user.type(
+      screen.getByLabelText('Product link'),
+      'https://example.com/product',
+    )
+    await user.click(screen.getByRole('button', { name: 'Fetch details' }))
+    await screen.findByText(
+      'We filled in what we found. Please check the price.',
+    )
+    await user.click(screen.getByRole('button', { name: 'Save draft' }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        listed_amount: 129950,
+        price_source: 'LINK_PREVIEW',
+      }),
     )
   })
 })

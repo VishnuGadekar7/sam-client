@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import { getPublicWish } from '../api/public'
+import { ApiError } from '../api/client'
 import { StatusBadge } from '../components/StatusBadge'
 import { WishImage } from '../components/WishImage'
 import { formatMoney } from '../utils/money'
@@ -14,7 +15,18 @@ export function PublicWish() {
   })
 
   if (query.isLoading) return <p className="public-loading">Loading wish...</p>
-  if (query.isError || !query.data) {
+  if (query.isError) {
+    const message =
+      query.error instanceof ApiError && query.error.status === 404
+        ? 'Wish not found.'
+        : 'Could not load this wish. Please try again.'
+    return (
+      <p className="public-not-found" role="alert">
+        {message}
+      </p>
+    )
+  }
+  if (!query.data) {
     return <p className="public-not-found">Wish not found.</p>
   }
 
